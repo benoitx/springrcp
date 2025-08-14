@@ -8,9 +8,12 @@ import java.util.ArrayList;
 import javax.swing.JOptionPane;
 
 import org.apache.commons.lang.StringUtils;
-import org.jdesktop.jdic.desktop.Desktop;
-import org.jdesktop.jdic.desktop.DesktopException;
-import org.jdesktop.jdic.desktop.Message;
+import java.awt.Desktop;
+import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import org.jdesktop.swingx.error.ErrorInfo;
 import org.jdesktop.swingx.error.ErrorReporter;
 import org.springframework.beans.factory.BeanNameAware;
@@ -88,39 +91,9 @@ public class JdicEmailNotifierErrorReporter implements ErrorReporter, BeanNameAw
     }
 
     public void reportError(ErrorInfo info) {
-        Message mail = new Message();
-
         String mailTo = getMessageByKeySuffix(".mailTo");
-        if (!StringUtils.isEmpty(mailTo)) {
-            boolean doOutlookWorkaround = false;
-            if (outlookWorkaroundEnabled) {
-                boolean isWindows = System.getProperty("os.name").toLowerCase().startsWith("windows");
-                if (isWindows) {
-                    doOutlookWorkaround = JOptionPane.showConfirmDialog(null,
-                            getMessageByKeySuffix(".isOutlook.message"),
-                            getMessageByKeySuffix(".isOutlook.title"),
-                            JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE)
-                            == JOptionPane.YES_OPTION;
-                }
-            }
-            String[] mailToTokens = mailTo.split(";");
-            List<String> toAddrs = new ArrayList<String>(mailToTokens.length);
-            for (String mailToToken : mailToTokens)
-            {
-                String trimmedMailToToken = mailToToken.trim();
-                if (!StringUtils.isEmpty(trimmedMailToToken)) {
-                    if (doOutlookWorkaround) {
-                        // The standard is no prefix SMTP
-                        // Outlook Express supposidly works with or without prefix SMTP
-                        // Outlook (like in Office) works only with prefix SMTP
-                        // Thunderbird works always without prefix SMTP.
-                        // Thunderbirds works sometimes with prefix SMTP: it even differs from Vista to Vista
-                        trimmedMailToToken = "SMTP:" + trimmedMailToToken;
-                    }
-                    toAddrs.add(trimmedMailToToken);
-                }
-            }
-            mail.setToAddrs(toAddrs);
+        if (StringUtils.isEmpty(mailTo)) {
+            return;
         }
 
         Throwable errorException = info.getErrorException();
@@ -138,22 +111,19 @@ public class JdicEmailNotifierErrorReporter implements ErrorReporter, BeanNameAw
         }
 
         String subject = getMessageByKeySuffix(".subject", messageParams);
-        mail.setSubject(subject);
-
         String body = getMessageByKeySuffix(".body", messageParams);
-        mail.setBody(body);
 
         try {
-            Desktop.mail(mail);
-        } catch (LinkageError e) {
-            // Thrown by JDIC 0.9.3 on linux (and probably windows too) when native jars are not used properly
-            String message = getMessageByKeySuffix(".noNativeJdic");
-            throw new IllegalStateException(message, e);
-        } catch (NullPointerException e) {
-            String message = getMessageByKeySuffix(".noDefaultMailClient");
-            throw new IllegalStateException(message, e);
-        } catch (DesktopException e) {
+            String uriString = String.format("mailto:%s?subject=%s&body=%s",
+                    mailTo,
+                    URLEncoder.encode(subject, StandardCharsets.UTF_8.name()),
+                    URLEncoder.encode(body, StandardCharsets.UTF_8.name()));
+            Desktop.getDesktop().mail(new URI(uriString));
+        } catch (IOException | URISyntaxException e) {
             String message = getMessageByKeySuffix(".mailException");
+            throw new IllegalStateException(message, e);
+        } catch (UnsupportedOperationException e) {
+            String message = getMessageByKeySuffix(".noDefaultMailClient");
             throw new IllegalStateException(message, e);
         }
     }

@@ -1,8 +1,8 @@
 package org.springframework.richclient.taskpane;
 
-import com.l2fprod.common.swing.JLinkButton;
-import com.l2fprod.common.swing.JTaskPane;
-import com.l2fprod.common.swing.JTaskPaneGroup;
+import org.jdesktop.swingx.JXHyperlink;
+import org.jdesktop.swingx.JXTaskPane;
+import org.jdesktop.swingx.JXTaskPaneContainer;
 import org.springframework.richclient.application.ApplicationServicesLocator;
 import org.springframework.richclient.command.AbstractCommand;
 import org.springframework.richclient.command.CommandGroup;
@@ -25,7 +25,7 @@ public class JTaskPaneBuilder extends CommandGroupJComponentBuilder
 
     protected JComponent buildRootComponent(AbstractCommand command)
     {
-        JTaskPane pane = new JTaskPane();
+        JXTaskPaneContainer pane = new JXTaskPaneContainer();
         pane.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 0));
         pane.setOpaque(false);
         return pane;
@@ -35,7 +35,7 @@ public class JTaskPaneBuilder extends CommandGroupJComponentBuilder
     {
         if (command != null)
         {
-            JLinkButton button = new JLinkButton();
+            JXHyperlink button = new JXHyperlink();
             command.attach(button, configurer);
             parentComponent.add(button);
             return button;
@@ -70,69 +70,32 @@ public class JTaskPaneBuilder extends CommandGroupJComponentBuilder
             icon = command.getIcon();
         }
 
-        if (parentComponent instanceof JTaskPaneGroup)
+        if (parentComponent instanceof JXTaskPane)
         {
-            final JTaskPaneGroup parent = (JTaskPaneGroup) parentComponent;
-            final JTaskPaneGroup group = new JTaskPaneGroup();
-            group.setTitle(command.getText());
-            group.setIcon(icon);
-            group.setExpanded(false);
-
-            if (hasOnlyOneExpanded())
-            {
-                group.addPropertyChangeListener(JTaskPaneGroup.EXPANDED_CHANGED_KEY, new PropertyChangeListener()
-                {
-                    public void propertyChange(PropertyChangeEvent evt)
-                    {
-                        if ((Boolean) evt.getNewValue())
-                        {
-                            Component[] comps = parent.getComponents();
-                            for (int i = 0; i < comps.length; i++)
-                            {
-                                if (comps[i] instanceof JTaskPaneGroup && comps[i] != group)
-                                {
-                                    JTaskPaneGroup g = ((JTaskPaneGroup) comps[i]);
-                                    if (g.isExpanded())
-                                    {
-                                        g.setExpanded(false);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                });
-            }
-
-            parent.add(group);
-
-            return group;
+            // Not supported nesting of taskpanes
+            return parentComponent;
         }
         else
         {
-            final JTaskPane parent = (JTaskPane) parentComponent;
-            final JTaskPaneGroup group = new JTaskPaneGroup();
+            final JXTaskPaneContainer parent = (JXTaskPaneContainer) parentComponent;
+            final JXTaskPane group = new JXTaskPane();
             group.setTitle(command.getText());
             group.setIcon(icon);
-            group.setExpanded(false);
+            group.setCollapsed(true);
 
             if (hasOnlyOneExpanded())
             {
-                group.addPropertyChangeListener(JTaskPaneGroup.EXPANDED_CHANGED_KEY, new PropertyChangeListener()
+                group.addPropertyChangeListener("collapsed", new PropertyChangeListener()
                 {
                     public void propertyChange(PropertyChangeEvent evt)
                     {
-                        if ((Boolean) evt.getNewValue())
+                        if (evt.getNewValue() == Boolean.FALSE)
                         {
-                            Component[] comps = parent.getComponents();
-                            for (int i = 0; i < comps.length; i++)
+                            for (Component comp : parent.getComponents())
                             {
-                                if (comps[i] instanceof JTaskPaneGroup && comps[i] != group)
+                                if (comp instanceof JXTaskPane && comp != group)
                                 {
-                                    JTaskPaneGroup g = ((JTaskPaneGroup) comps[i]);
-                                    if (g.isExpanded())
-                                    {
-                                        g.setExpanded(false);
-                                    }
+                                    ((JXTaskPane) comp).setCollapsed(true);
                                 }
                             }
                         }

@@ -16,7 +16,6 @@ import javax.swing.UIManager;
 
 import org.jdesktop.swingx.JXBusyLabel;
 import org.jdesktop.swingx.JXFrame;
-import org.jdesktop.swingx.JXImagePanel;
 import org.jdesktop.swingx.JXLabel;
 import org.jdesktop.swingx.JXPanel;
 import org.jdesktop.swingx.JXRootPane;
@@ -108,7 +107,7 @@ public class DataEditorSplash implements MonitoringSplashScreen
     protected Component createContentPane()
     {
         JXPanel panel = new JXPanel(new FormLayout("center:200px:nogrow, left:3dlu:nogrow, fill:200px:nogrow", "center:200px:nogrow, center:20px:nogrow"));
-        JXImagePanel ip = new JXImagePanel();
+        ImagePanel ip = new ImagePanel();
         try
         {
             ip.setImage(ImageIO.read(image.getInputStream()));
@@ -117,7 +116,6 @@ public class DataEditorSplash implements MonitoringSplashScreen
         {
             e.printStackTrace();
         }
-        ip.setStyle(JXImagePanel.Style.SCALED);
         //panel.setBackground(new Color(0x425DA9));
         panel.add(busyLabel, new CellConstraints(1,1));
         JXPanel panel2 = new JXPanel(new FormLayout("center:195px:nogrow", "center:98px:nogrow, center:4dlu:nogrow, center:98px:nogrow"));

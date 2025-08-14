@@ -13,7 +13,7 @@ import com.jgoodies.forms.layout.Sizes;
 import org.jdesktop.swingx.JXTable;
 import org.jdesktop.swingx.decorator.*;
 import org.jdesktop.swingx.table.TableColumnExt;
-import org.jdesktop.xswingx.JXSearchField;
+import org.jdesktop.swingx.JXSearchField;
 import org.springframework.richclient.application.Application;
 import org.springframework.richclient.command.AbstractCommand;
 import org.springframework.richclient.command.ActionCommand;
@@ -207,7 +207,7 @@ public final class GlazedListTableWidget extends AbstractWidget implements Table
                                  String[] filterProperties, Comparator comparator, boolean addHighlightSelectColumn)
     {
         theTable.setColumnControlVisible(true);
-        theTable.getSelectionMapper().setEnabled(false);
+        // theTable.getSelectionMapper().setEnabled(false);
         commandConfigurer = (CommandConfigurer) Application.services().getService(CommandConfigurer.class);
         dataList = rows == null ? new BasicEventList<Object>() : GlazedLists.eventList(rows);
 
@@ -287,10 +287,10 @@ public final class GlazedListTableWidget extends AbstractWidget implements Table
      * NOTE: this is experimental as there is a problem with glazedlists and jxtable.
      * (see note on ExtendedJXTable above)
      */
-    public void setRowHeightEnabled(boolean rowHeightEnabled)
-    {
-        theTable.setRowHeightEnabled(true);
-    }
+    // public void setRowHeightEnabled(boolean rowHeightEnabled)
+    // {
+    //     theTable.setRowHeightEnabled(true);
+    // }
 
     private class SelectionNavigationListener implements ListSelectionListener
     {

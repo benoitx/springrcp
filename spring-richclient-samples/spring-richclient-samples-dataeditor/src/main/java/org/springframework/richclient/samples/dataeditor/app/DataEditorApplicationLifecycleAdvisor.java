@@ -1,6 +1,5 @@
 package org.springframework.richclient.samples.dataeditor.app;
 
-import org.jdesktop.swingx.JXLoginDialog;
 import org.jdesktop.swingx.JXLoginPane;
 import org.jdesktop.swingx.auth.LoginService;
 import org.springframework.richclient.application.ApplicationWindow;
@@ -11,7 +10,6 @@ import java.util.Arrays;
 
 public class DataEditorApplicationLifecycleAdvisor extends TaskPaneNavigatorApplicationLifecycleAdvisor
 {
-    private JXLoginDialog jxLoginDialog;
 
     @Override
     public void onWindowOpened(ApplicationWindow window)
@@ -23,7 +21,7 @@ public class DataEditorApplicationLifecycleAdvisor extends TaskPaneNavigatorAppl
     @Override
      public void onPreStartup()
     {
-        jxLoginDialog = new JXLoginDialog(new LoginService()
+        LoginService loginService = new LoginService()
         {
             @Override
             public boolean authenticate(String name, char[] password, String server) throws Exception
@@ -31,11 +29,11 @@ public class DataEditorApplicationLifecycleAdvisor extends TaskPaneNavigatorAppl
                 Thread.sleep(2000);
                 return true;
             }
-        }, null, null);
-        jxLoginDialog.getPanel().setServers(Arrays.asList("Server1", "Server2"));
-        jxLoginDialog.setModal(true);
-        jxLoginDialog.setVisible(true);
-        if(jxLoginDialog.getStatus() != JXLoginPane.Status.SUCCEEDED)
+        };
+        JXLoginPane pane = new JXLoginPane(loginService);
+        pane.setServers(Arrays.asList("Server1", "Server2"));
+        JXLoginPane.Status status = JXLoginPane.showLoginDialog(null, pane);
+        if(status != JXLoginPane.Status.SUCCEEDED)
         {
             System.exit(1);
         }

@@ -28,13 +28,13 @@ public class JTaskPaneCommandButtonConfigurer extends DefaultCommandButtonConfig
             faceDescriptor.configureIconInfo(button, true);
         else
             faceDescriptor.configureIcon(button);
-        try
-        {
-            button.setUI((ButtonUI) Class.forName((String) UIManager.get("LinkButtonUI")).newInstance());
-        }
-        catch (Exception e)
-        {
+        // try
+        // {
+        //     button.setUI((ButtonUI) Class.forName((String) UIManager.get("LinkButtonUI")).newInstance());
+        // }
+        // catch (Exception e)
+        // {
 
-        }
+        // }
     }
 }

@@ -1,6 +1,6 @@
 package org.springframework.richclient.form.binding.swing;
 
-import org.jdesktop.xswingx.JXSearchField;
+import org.jdesktop.swingx.JXSearchField;
 
 import javax.swing.text.JTextComponent;
 

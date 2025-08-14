@@ -15,7 +15,7 @@
  */
 package org.springframework.richclient.form.binding.swing;
 
-import org.jdesktop.xswingx.PromptSupport;
+import org.jdesktop.swingx.prompt.PromptSupport;
 import org.springframework.binding.form.FormModel;
 import org.springframework.binding.value.ValueModel;
 import org.springframework.binding.value.swing.AsYouTypeTextComponentAdapter;

@@ -1,6 +1,6 @@
 package org.springframework.richclient.form.builder.support;
 
-import org.jdesktop.xswingx.PromptSupport;
+import org.jdesktop.swingx.prompt.PromptSupport;
 import org.springframework.binding.form.FormModel;
 import org.springframework.context.MessageSource;
 import org.springframework.context.support.DefaultMessageSourceResolvable;

@@ -32,7 +32,7 @@ import org.springframework.richclient.form.AbstractForm;
 import org.springframework.richclient.form.FormModelHelper;
 import org.springframework.richclient.form.binding.Binding;
 import org.springframework.richclient.form.binding.swing.SwingBindingFactory;
-import org.springframework.richclient.form.binding.swing.date.NachoCalendarDateFieldBinder;
+import org.springframework.richclient.form.binding.swing.date.JCalendarDateFieldBinder;
 import org.springframework.richclient.form.builder.TableFormBuilder;
 
 public class CalendarBindingDialog extends TitledApplicationDialog {
@@ -85,10 +85,6 @@ public class CalendarBindingDialog extends TitledApplicationDialog {
 			builder.row();
 
 			Map<String, Object> context = new HashMap<String, Object>();
-			context.put(NachoCalendarDateFieldBinder.SHOW_OK_CANCEL_KEY, Boolean.TRUE);
-			context.put(NachoCalendarDateFieldBinder.SHOW_WEEKNUMBERS_KEY, Boolean.TRUE);
-//			context.put(NachoCalendarDateFieldBinder.DATE_FORMAT, "MM'/'yyyy");
-			context.put(NachoCalendarDateFieldBinder.WORKING_DAYS_KEY, new boolean[] {true, true, true, false, false, false, false});
 			final SwingBindingFactory bf = (SwingBindingFactory) getBindingFactory();
 			Binding b = bf.createBinding("birthday", context);
 			builder.add(b);
